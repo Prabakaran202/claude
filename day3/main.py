@@ -1,6 +1,5 @@
-from fastapi import FastAPI
 from pydantic import BaseModel,Field
-
+from fastapi import FastAPI,HTTPException,status
 from typing import Optional,List
 
 
@@ -37,6 +36,7 @@ app =FastAPI()
 def create_stutands(stutand:Stutand):
     Stutandsdatas.append(stutand.model_dump())
     return {"msg":"stutand created successfully","stutand":stutand}
+raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="stutand not created")
 
    
 #get all datas
@@ -44,7 +44,7 @@ def create_stutands(stutand:Stutand):
 @app.get("/stutands_datas")
 def get_all_stutands():
     return {"msg":"all stutands data","stutands":Stutandsdatas}
-
+raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="stutands not found
 
 #get data in one stutand
 
@@ -54,3 +54,15 @@ def find_the_stutand(stu_id:int):
         if stu["id"]==stu_id:
             return {"msg":"find your stutand","stutan":stu}
         return {"msg":"not found"}
+
+raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="stutand not found")
+
+#update stutand data
+
+@app.put("/new_stutands/stutands_datas/{stu_id}")
+def update_stutand(stu_id:int,stutand:Stutand):
+    for stu in Stutandsdatas:
+        if stu["id"]==stu_id:
+            stu.update(stutand.model_dump())
+            return {"msg":"stutand updated successfully","stutand":stutand}
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="stutand not found")
